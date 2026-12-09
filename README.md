@@ -46,7 +46,6 @@ Built by [Arnold Wender](https://arnoldwender.com)
 - **Framer Motion** — chaotic animations and transitions
 - **canvas-confetti** — celebration effects
 - **html2canvas** — chaos screenshot export
-- **Lucide React** — icon set
 
 ## Getting Started
 
@@ -69,6 +68,14 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 ```bash
 npm run build
 npm run preview
+```
+
+## Verification
+
+```bash
+npm run typecheck
+npm run lint
+npm test
 ```
 
 ## Contributing
