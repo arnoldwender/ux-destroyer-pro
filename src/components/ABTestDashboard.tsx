@@ -218,10 +218,13 @@ export default function ABTestDashboard() {
           const liftPrefix = test.lift > 0 ? '+' : '';
 
           return (
-            <motion.div
+            <motion.button
+              type="button"
               key={test.id}
+              aria-expanded={isExpanded}
               className={`ab-result-row${isExpanded ? ' expanded' : ''}`}
               onClick={() => setExpandedId(isExpanded ? null : test.id)}
+              style={{ width: '100%', textAlign: 'left', fontFamily: 'monospace', background: 'transparent' }}
               layout
             >
               {/* Row header */}
@@ -307,7 +310,7 @@ export default function ABTestDashboard() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </motion.div>
+            </motion.button>
           );
         })}
       </div>

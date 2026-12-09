@@ -4,7 +4,6 @@
  * Includes fake testimonials and tier system.
  */
 import { useRef, useCallback, useState } from 'react';
-import html2canvas from 'html2canvas';
 
 interface Props {
   enabledCount: number;
@@ -15,9 +14,9 @@ interface Props {
 function getTier(enabledCount: number): { name: string; color: string; border: string } {
   if (enabledCount >= 10) return { name: 'PLATINUM', color: '#e0e0e0', border: '#b0bec5' };
   if (enabledCount >= 7) return { name: 'GOLD', color: '#ffd700', border: '#ffab00' };
-  if (enabledCount >= 4) return { name: 'SILVER', color: '#90a4ae', border: '#78909c' };
-  if (enabledCount >= 1) return { name: 'BRONZE', color: '#a1887f', border: '#8d6e63' };
-  return { name: 'UNCERTIFIED', color: '#424242', border: '#616161' };
+  if (enabledCount >= 4) return { name: 'SILVER', color: '#b0bec5', border: '#90a4ae' };
+  if (enabledCount >= 1) return { name: 'BRONZE', color: '#d7ccc8', border: '#a1887f' };
+  return { name: 'UNCERTIFIED', color: '#9ca3af', border: '#9ca3af' };
 }
 
 /* Fake testimonials */
@@ -48,6 +47,7 @@ export default function DarkPatternBadge({ enabledCount, uxScore }: Props) {
   const badgeRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const [certSerial] = useState(() => String(Math.floor(Math.random() * 900000 + 100000)));
 
   const tier = getTier(enabledCount);
   const testimonial = TESTIMONIALS[testimonialIdx];
@@ -57,6 +57,7 @@ export default function DarkPatternBadge({ enabledCount, uxScore }: Props) {
     if (!badgeRef.current || downloading) return;
     setDownloading(true);
     try {
+      const { default: html2canvas } = await import('html2canvas');
       const canvas = await html2canvas(badgeRef.current, {
         backgroundColor: '#000',
         scale: 2,
@@ -124,18 +125,18 @@ export default function DarkPatternBadge({ enabledCount, uxScore }: Props) {
           </div>
 
           <div className="dp-badge-frustration">
-            User Frustration Index: <span style={{ color: '#ff0000' }}>{frustrationLabel}</span>
+            User Frustration Index: <span style={{ color: '#ff7a7a' }}>{frustrationLabel}</span>
           </div>
 
           <div className="dp-badge-serial">
-            CERT #{String(Math.floor(Math.random() * 900000 + 100000))} | VALID: FOREVER (NON-REVOCABLE)
+            CERT #{certSerial} | VALID: FOREVER (NON-REVOCABLE)
           </div>
         </div>
       </div>
 
       {/* Download button */}
       <div className="dp-badge-actions">
-        <button className="dp-download-btn" onClick={downloadBadge} disabled={downloading}>
+        <button type="button" className="dp-download-btn" onClick={downloadBadge} disabled={downloading}>
           {downloading ? 'GENERATING...' : 'DOWNLOAD BADGE (PNG)'}
         </button>
         <div className="dp-embed-hint">
@@ -144,14 +145,14 @@ export default function DarkPatternBadge({ enabledCount, uxScore }: Props) {
       </div>
 
       {/* Fake testimonial */}
-      <div className="dp-testimonial" onClick={nextTestimonial}>
+      <button type="button" className="dp-testimonial" onClick={nextTestimonial} style={{ width: '100%', background: 'transparent', fontFamily: 'monospace' }}>
         <div className="dp-testimonial-quote">"{testimonial.quote}"</div>
         <div className="dp-testimonial-author">
           <span className="dp-testimonial-name">{testimonial.author}</span>
           <span className="dp-testimonial-role">{testimonial.role}</span>
         </div>
         <div className="dp-testimonial-nav">CLICK FOR MORE TESTIMONIALS</div>
-      </div>
+      </button>
     </section>
   );
 }

@@ -5,7 +5,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Achievement, ACHIEVEMENTS } from '../utils/achievements';
 import { playAchievement, playAlarm, startDrone, playConfetti as playConfettiSound } from '../utils/sound';
-import confetti from 'canvas-confetti';
+import { shouldReduceMotionOrData } from '../utils/motionGuards';
 
 /* ── Anti-pattern definitions ── */
 export interface AntiPattern {
@@ -200,6 +200,7 @@ export function useAntiPatterns(): AntiPatternState {
   const [airlineMsg, setAirlineMsg] = useState(false);
 
   const startBoss = useCallback(() => {
+    if (bossTimerRef.current) clearInterval(bossTimerRef.current);
     enableAll();
     setBossMode(true);
     setBossTime(0);
@@ -209,6 +210,12 @@ export function useAntiPatterns(): AntiPatternState {
       setBossTime((t) => t + 1);
     }, 1000);
   }, [enableAll]);
+
+  useEffect(() => {
+    return () => {
+      if (bossTimerRef.current) clearInterval(bossTimerRef.current);
+    };
+  }, []);
 
   const stopBoss = useCallback(() => {
     setBossMode(false);
@@ -227,13 +234,19 @@ export function useAntiPatterns(): AntiPatternState {
     if (enabledCount >= 5) unlock('ux_criminal');
     if (chaosPercent >= 100) {
       unlock('full_chaos');
-      /* Red confetti burst */
-      confetti({
-        particleCount: 200,
-        spread: 120,
-        colors: ['#ff0000', '#ff3300', '#cc0000', '#990000', '#ff6600'],
-        origin: { y: 0.6 },
-      });
+      if (!shouldReduceMotionOrData()) {
+        void import('canvas-confetti')
+          .then(({ default: confetti }) => {
+            confetti({
+              particleCount: 200,
+              spread: 120,
+              colors: ['#ff0000', '#ff3300', '#cc0000', '#990000', '#ff6600'],
+              origin: { y: 0.6 },
+              disableForReducedMotion: true,
+            });
+          })
+          .catch(() => {});
+      }
       playConfettiSound();
     }
   }, [enabledCount, chaosPercent, unlock]);

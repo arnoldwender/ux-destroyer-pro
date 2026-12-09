@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react';
 import { glitchText } from './utils/glitch';
 import { useAntiPatterns } from './store/useAntiPatterns';
+import { shouldReduceMotionOrData } from './utils/motionGuards';
 
 /* Components */
 import TogglePanel from './components/TogglePanel';
@@ -40,11 +41,16 @@ export default function App() {
   /* ── Glitch title effect ── */
   useEffect(() => {
     const base = 'UX DESTROYER PRO';
+    let resetTimer: ReturnType<typeof setTimeout> | null = null;
     const iv = setInterval(() => {
+      if (shouldReduceMotionOrData()) return;
       setTitleText(glitchText(base, 0.15));
-      setTimeout(() => setTitleText(base), 120);
+      resetTimer = setTimeout(() => setTitleText(base), 120);
     }, 3000);
-    return () => clearInterval(iv);
+    return () => {
+      clearInterval(iv);
+      if (resetTimer) clearTimeout(resetTimer);
+    };
   }, []);
 
   /* ── Rickroll state ── */
@@ -82,12 +88,14 @@ export default function App() {
           <div className="header-subtitle">
             ARNOLD WENDER ANTI-CONVERSION SUITE
           </div>
-          <h1
-            className="header-title"
-            onClick={state.bumpTitleClick}
-            style={{ cursor: 'pointer' }}
-          >
-            {titleText}
+          <h1 className="header-title">
+            <button
+              type="button"
+              className="header-title-btn"
+              onClick={state.bumpTitleClick}
+            >
+              {titleText}
+            </button>
           </h1>
           <div className="header-version">
             v6.6.6 &mdash; GUARANTEED 0% CONVERSION RATE OR YOUR MONEY BACK*
@@ -102,71 +110,76 @@ export default function App() {
           </div>
         </header>
 
-        {/* ── Chaos Meter ── */}
-        <ChaosMeter percent={state.chaosPercent} label={state.chaosLabel} />
+        <main id="main-content">
+          {/* ── Chaos Meter ── */}
+          <ChaosMeter percent={state.chaosPercent} label={state.chaosLabel} />
 
-        {/* ── UX Score ── */}
-        <UXScore score={state.uxScore} enabledCount={state.enabledCount} />
+          {/* ── UX Score ── */}
+          <UXScore score={state.uxScore} enabledCount={state.enabledCount} />
 
-        {/* ── Toggle Panel (replaces old tabs) ── */}
-        <TogglePanel state={state} />
+          {/* ── Toggle Panel (replaces old tabs) ── */}
+          <TogglePanel state={state} />
 
-        {/* ── Demo Section: Original components still available ── */}
-        <section className="demo-section">
-          <div className="demo-section-title">LIVE DEMO AREA</div>
-          <div className="demo-section-desc">
-            The anti-patterns above affect THIS page. Try typing below, hovering text,
-            or catching the button while effects are active.
-          </div>
-
-          {/* Interactive demo content that gets affected by anti-patterns */}
-          <div className="demo-content">
-            <div className="demo-block">
-              <p className="demo-text">
-                This is sample content that will be affected by the anti-patterns you enable above.
-                Try enabling "Invisible Text" and hovering over this paragraph. Or enable
-                "Reading Mode Disabled" and watch the fonts go haywire.
-              </p>
+          {/* ── Demo Section: Original components still available ── */}
+          <section className="demo-section">
+            <div className="demo-section-title">LIVE DEMO AREA</div>
+            <div className="demo-section-desc">
+              The anti-patterns above affect THIS page. Try typing below, hovering text,
+              or catching the button while effects are active.
             </div>
 
-            <div className="demo-block">
-              <label className="demo-label">TRY TYPING HERE:</label>
-              <input
-                className="demo-input"
-                placeholder="Enable 'Self-Resetting Form' and watch your text vanish..."
-              />
+            {/* Interactive demo content that gets affected by anti-patterns */}
+            <div className="demo-content">
+              <div className="demo-block">
+                <p className="demo-text">
+                  This is sample content that will be affected by the anti-patterns you enable above.
+                  Try enabling "Invisible Text" and hovering over this paragraph. Or enable
+                  "Reading Mode Disabled" and watch the fonts go haywire.
+                </p>
+              </div>
+
+              <div className="demo-block">
+                <label className="demo-label" htmlFor="demo-ux-input">
+                  TRY TYPING HERE:
+                </label>
+                <input
+                  id="demo-ux-input"
+                  className="demo-input"
+                  placeholder="Enable 'Self-Resetting Form' and watch your text vanish..."
+                />
+              </div>
+
+              <div className="demo-block">
+                <button type="button" className="demo-cta">
+                  SAMPLE CTA BUTTON (enable "Escaping Buttons" and try to click me)
+                </button>
+              </div>
             </div>
+          </section>
 
-            <div className="demo-block">
-              <button className="demo-cta">
-                SAMPLE CTA BUTTON (enable "Escaping Buttons" and try to click me)
-              </button>
-            </div>
-          </div>
-        </section>
+          {/* ── A/B Test Dashboard ── */}
+          <ABTestDashboard />
 
-        {/* ── A/B Test Dashboard ── */}
-        <ABTestDashboard />
+          {/* ── WCAG Violation Speedrun ── */}
+          <WCAGSpeedrun enabled={state.enabled} />
 
-        {/* ── WCAG Violation Speedrun ── */}
-        <WCAGSpeedrun enabled={state.enabled} />
+          {/* ── Dark Pattern Certification Badge ── */}
+          <DarkPatternBadge enabledCount={state.enabledCount} uxScore={state.uxScore} />
 
-        {/* ── Dark Pattern Certification Badge ── */}
-        <DarkPatternBadge enabledCount={state.enabledCount} uxScore={state.uxScore} />
+          {/* ── Changelog, Pro Tier & CLI ── */}
+          <ChangelogProCLI />
 
-        {/* ── Changelog, Pro Tier & CLI ── */}
-        <ChangelogProCLI />
+          {/* ── Share Card ── */}
+          <ShareCard
+            score={state.uxScore}
+            enabledCount={state.enabledCount}
+            bossTime={state.bossTime}
+            achievementCount={state.achievements.length}
+          />
 
-        {/* ── Share Card ── */}
-        <ShareCard
-          score={state.uxScore}
-          enabledCount={state.enabledCount}
-          bossTime={state.bossTime}
-          achievementCount={state.achievements.length}
-        />
-
-        {/* ── Achievements ── */}
-        <AchievementList unlocked={state.achievements} />
+          {/* ── Achievements ── */}
+          <AchievementList unlocked={state.achievements} />
+        </main>
 
         {/* ── Footer ── */}
         <footer className="app-footer">
@@ -177,6 +190,10 @@ export default function App() {
           <div className="footer-teapot">
             HTTP 418 &mdash; I AM A TEAPOT AND I HAVE BETTER UX THAN THIS
           </div>
+          <nav className="footer-legal" aria-label="Legal">
+            <a href="/impressum/">Impressum</a>
+            <a href="/datenschutz/">Datenschutz</a>
+          </nav>
         </footer>
       </div>
 
