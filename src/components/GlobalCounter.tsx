@@ -1,8 +1,8 @@
 /**
  * Global counter banner — "X users traumatized, X anti-patterns deployed"
- * Numbers tick up slowly for effect.
+ * Numbers tick up smoothly for effect.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface Props {
   traumatized: number;
@@ -11,8 +11,10 @@ interface Props {
 
 function useAnimatedNumber(target: number, duration = 1000): number {
   const [value, setValue] = useState(target);
+  const valueRef = useRef(target);
+
   useEffect(() => {
-    const start = value;
+    const start = valueRef.current;
     const diff = target - start;
     if (diff === 0) return;
     const startTime = performance.now();
@@ -20,13 +22,15 @@ function useAnimatedNumber(target: number, duration = 1000): number {
     function tick(now: number) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      setValue(Math.round(start + diff * progress));
+      const next = Math.round(start + diff * progress);
+      valueRef.current = next;
+      setValue(next);
       if (progress < 1) raf = requestAnimationFrame(tick);
     }
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target]);
+  }, [target, duration]);
+
   return value;
 }
 

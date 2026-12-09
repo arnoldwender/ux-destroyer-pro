@@ -1,9 +1,8 @@
 /**
  * Share Card — generates a shareable "UX Destruction Score" image.
- * Uses html2canvas to capture a styled div.
+ * Dynamically imports html2canvas on click to keep the initial bundle small.
  */
 import { useRef, useCallback } from 'react';
-import html2canvas from 'html2canvas';
 
 interface Props {
   score: number;
@@ -18,6 +17,7 @@ export default function ShareCard({ score, enabledCount, bossTime, achievementCo
   const handleShare = useCallback(async () => {
     if (!cardRef.current) return;
     try {
+      const { default: html2canvas } = await import('html2canvas');
       const canvas = await html2canvas(cardRef.current, {
         backgroundColor: '#000',
         scale: 2,
@@ -29,7 +29,7 @@ export default function ShareCard({ score, enabledCount, bossTime, achievementCo
     } catch {
       /* Fallback: copy text to clipboard */
       const text = `My UX Destruction Score: ${score} points | ${enabledCount} anti-patterns | Boss Mode: ${bossTime}s | ${achievementCount} achievements | UX Destroyer Pro`;
-      navigator.clipboard.writeText(text);
+      void navigator.clipboard?.writeText(text).catch(() => {});
     }
   }, [score, enabledCount, bossTime, achievementCount]);
 
@@ -45,7 +45,7 @@ export default function ShareCard({ score, enabledCount, bossTime, achievementCo
         </div>
         <div className="share-card-footer">UX DESTROYER PRO v6.6.6</div>
       </div>
-      <button className="share-btn" onClick={handleShare}>
+      <button type="button" className="share-btn" onClick={handleShare}>
         DOWNLOAD SHARE CARD
       </button>
     </div>

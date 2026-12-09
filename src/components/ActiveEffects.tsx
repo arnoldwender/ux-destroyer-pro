@@ -21,6 +21,16 @@ interface Props {
 }
 
 export default function ActiveEffects({ enabled, bumpTraumatized }: Props) {
+  /* Cleanup all transient fontchaos/invisible/escaping timeouts on unmount */
+  const transientTimers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  useEffect(() => {
+    const timers = transientTimers.current;
+    return () => {
+      for (const t of timers) clearTimeout(t);
+      timers.clear();
+    };
+  }, []);
+
   /* ── Random cursor ── */
   useEffect(() => {
     if (!enabled.cursor) {
@@ -57,9 +67,11 @@ export default function ActiveEffects({ enabled, bumpTraumatized }: Props) {
         const size = 0.5 + Math.random() * 2;
         target.style.fontSize = `${size}rem`;
         /* Reset after a moment */
-        setTimeout(() => {
+        const t = setTimeout(() => {
           target.style.fontSize = '';
+          transientTimers.current.delete(t);
         }, 2000);
+        transientTimers.current.add(t);
       }
     }, 1500);
     return () => clearInterval(iv);
@@ -73,7 +85,11 @@ export default function ActiveEffects({ enabled, bumpTraumatized }: Props) {
       if (el.tagName === 'BUTTON' || el.tagName === 'INPUT') return;
       if (el.classList.contains('invisible-effect')) return;
       el.classList.add('invisible-effect');
-      setTimeout(() => el.classList.remove('invisible-effect'), 1500);
+      const t = setTimeout(() => {
+        el.classList.remove('invisible-effect');
+        transientTimers.current.delete(t);
+      }, 1500);
+      transientTimers.current.add(t);
     }
     document.addEventListener('mouseover', handleMouseOver);
     return () => document.removeEventListener('mouseover', handleMouseOver);
@@ -90,9 +106,11 @@ export default function ActiveEffects({ enabled, bumpTraumatized }: Props) {
       const dy = (Math.random() - 0.5) * 100;
       el.style.transform = `translate(${dx}px, ${dy}px)`;
       el.style.transition = 'transform 0.15s';
-      setTimeout(() => {
+      const t = setTimeout(() => {
         el.style.transform = '';
+        transientTimers.current.delete(t);
       }, 2000);
+      transientTimers.current.add(t);
     }
     document.addEventListener('mouseenter', handleMouseEnter, true);
     return () => document.removeEventListener('mouseenter', handleMouseEnter, true);
